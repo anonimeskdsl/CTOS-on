@@ -1,0 +1,34 @@
+# CTOS ONE - Render Blueprint
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: ctos-one
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CTOS_ENVIRONMENT
+        value: production
+      - key: CTOS_DATABASE_URL
+        fromDatabase:
+          name: ctos-db
+          property: connectionString
+      - key: CTOS_SECRET_KEY
+        generateValue: true
+      - key: CTOS_CORS_ORIGINS
+        value: https://ctos-one.onrender.com
+      - key: CTOS_BOOTSTRAP_ADMIN_EMAIL
+        sync: false   # defina no dashboard do Render
+      - key: CTOS_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false   # defina no dashboard do Render (use senha forte)
+
+databases:
+  - name: ctos-db
+    plan: free
+    databaseName: ctos
+    user: ctos
